@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ผู้ช่วยขายสินค้าเพื่อผู้ใหญ่ – Demo</title>
+  <style>
+    :root{
+      --bg:#0f172a;
+      --panel:#111827;
+      --soft:#1f2937;
+      --muted:#64748b;
+      --text:#e5e7eb;
+      --accent:#22c55e;
+      --accent-2:#06b6d4;
+      --accent-3:#f59e0b;
+      --danger:#ef4444;
+      --chip:#0b1220;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius:14px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      background: radial-gradient(1200px 600px at 80% -5%, rgba(34,197,94,.10), transparent 60%),
+                  radial-gradient(1200px 600px at -10% 20%, rgba(6,182,212,.10), transparent 60%),
+                  var(--bg);
+      color:var(--text);
+      font: 16px/1.5 system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", "Noto Sans", Arial, sans-serif;
+    }
+    header{
+      position:sticky; top:0; z-index:10;
+      background: rgba(17,24,39,.7);
+      backdrop-filter: blur(8px);
+      border-bottom:1px solid rgba(255,255,255,.06);
+    }
+    .wrap{max-width:1200px;margin:auto;padding:16px}
+    .row{display:flex;gap:16px;flex-wrap:wrap}
+    .brand{
+      display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2px;
+    }
+    .logo{
+      width:36px;height:36px;border-radius:10px;display:grid;place-items:center;
+      background: conic-gradient(from 220deg, var(--accent), var(--accent-2), var(--accent-3), var(--accent));
+      box-shadow: var(--shadow);
+      font-weight:900;color:#0b1220;
+    }
+    .tools{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
+    input,select,button,textarea{
+      background:var(--soft);color:var(--text);border:1px solid rgba(255,255,255,.08);
+      padding:10px 12px;border-radius:12px;outline:none;
+    }
+    input::placeholder{color:#94a3b8}
+    button{cursor:pointer}
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 1.5fr .9fr;
+    }
+    @media (max-width: 980px){
+      .grid{grid-template-columns: 1fr}
+    }
+    .panel{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 8%), var(--panel);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+    .panel header{position:relative;background:transparent;border:0}
+    .panel h2{margin:0;font-size:18px}
+    .pad{padding:16px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+    .chip{
+      font-size:12px;padding:6px 10px;border-radius:999px;background:var(--chip);
+      border:1px solid rgba(255,255,255,.08);cursor:pointer;user-select:none
+    }
+    /* Products */
+    .products{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    @media (max-width: 1100px){.products{grid-template-columns:repeat(2,1fr)}}
+    @media (max-width: 640px){.products{grid-template-columns:1fr}}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.02), transparent 12%), var(--panel);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:14px; overflow:hidden; display:flex;flex-direction:column;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .card:hover{transform: translateY(-2px); border-color: rgba(255,255,255,.18)}
+    .thumb{height:140px;background:#0b1220;display:grid;place-items:center;position:relative}
+    .thumb svg{width:48px;height:48px;opacity:.85}
+    .price{font-weight:700}
+    .muted{color:var(--muted)}
+    .rating{font-size:12px}
+    .row-mid{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .btn{background:linear-gradient(180deg, rgba(255,255,255,.05), transparent), var(--soft);border-radius:10px;padding:8px 10px}
+    .btn.accent{background:linear-gradient(180deg, rgba(255,255,255,.12), transparent), var(--accent); color:#0b1220; border:0;font-weight:800}
+    .btn.ghost{background:transparent;border:1px dashed rgba(255,255,255,.2)}
+    /* Chat */
+    .chat{height:540px;display:flex;flex-direction:column}
+    .stream{flex:1; overflow:auto; padding:16px; display:flex; flex-direction:column; gap:14px}
+    .bubble{
+      max-width:86%; padding:10px 12px; border-radius:14px; line-height:1.4;
+      background:#0b1220; border:1px solid rgba(255,255,255,.08)
+    }
+    .bubble.me{margin-left:auto;background:linear-gradient(180deg, rgba(255,255,255,.05), transparent), #0b1220}
+    .composer{padding:10px;border-top:1px solid rgba(255,255,255,.06);display:flex;gap:8px}
+    .composer input{flex:1}
+    /* Cart */
+    .cart-list{display:flex;flex-direction:column;gap:8px}
+    .cart-item{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;padding:10px;border:1px dashed rgba(255,255,255,.15);border-radius:12px;background:#0b1220}
+    .qty{display:flex;gap:6px;align-items:center}
+    .total{font-size:18px;font-weight:800}
+    .foot{display:flex;justify-content:space-between;align-items:center;margin-top:12px}
+    /* Age Gate */
+    .agegate{
+      position:fixed;inset:0;background:rgba(2,8,23,.8);backdrop-filter: blur(6px);
+      display:grid;place-items:center;z-index:50;
+    }
+    .agecard{max-width:520px;background:var(--panel);padding:24px;border-radius:16px;border:1px solid rgba(255,255,255,.1);box-shadow:var(--shadow)}
+    .agecard h3{margin:8px 0 6px}
+    .small{font-size:12px;color:var(--muted)}
+    /* Cookie */
+    .cookie{
+      position:fixed;left:16px;right:16px;bottom:16px;z-index:40;
+      background:var(--panel);border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:12px;box-shadow:var(--shadow);
+      display:flex;gap:12px;align-items:center;flex-wrap:wrap
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap row">
+      <div class="brand">
+        <div class="logo">18+</div>
+        <div>
+          ผู้ช่วยขายสินค้าเพื่อผู้ใหญ่ <span class="muted">• Demo</span>
+        </div>
+      </div>
+      <div class="tools">
+        <input id="q" placeholder="ค้นหาสินค้า เช่น เจลหล่อลื่น, ถุงยาง..." />
+        <select id="category">
+          <option value="">ทุกหมวดหมู่</option>
+          <option value="safety">ความปลอดภัย & สุขอนามัย</option>
+          <option value="wellness">สุขภาพ & เวลเนส</option>
+          <option value="ambience">บรรยากาศ & ดูแลตัวเอง</option>
+        </select>
+        <button class="btn" id="clear">ล้างการค้นหา</button>
+        <button class="btn ghost" id="export">ส่งออกตะกร้า</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap grid" aria-live="polite">
+    <section class="panel">
+      <header class="pad row-mid">
+        <h2>แคตตาล็อก</h2>
+        <div class="chips" id="quick">
+          <div class="chip" data-k="ถุงยาง">ถุงยาง</div>
+          <div class="chip" data-k="เจลหล่อลื่น">เจลหล่อลื่น</div>
+          <div class="chip" data-k="ของขวัญคู่รัก">ของขวัญคู่รัก</div>
+          <div class="chip" data-k="ผ่อนคลาย">ผ่อนคลาย</div>
+        </div>
+      </header>
+      <div class="pad">
+        <div class="products" id="products"></div>
+      </div>
+    </section>
+
+    <aside class="panel chat" aria-label="ผู้ช่วยอัจฉริยะ">
+      <header class="pad row-mid">
+        <h2>แชตผู้ช่วยการขาย</h2>
+        <button class="btn" id="suggest">แนะนำเร็วๆ</button>
+      </header>
+      <div id="stream" class="stream" role="log" aria-live="polite"></div>
+      <div class="composer">
+        <input id="msg" placeholder="พิมพ์ความต้องการ เช่น งบ 500฿ สำหรับของขวัญคู่รัก" />
+        <button class="btn accent" id="send">ส่ง</button>
+      </div>
+    </aside>
+
+    <section class="panel" style="grid-column: 1 / -1">
+      <header class="pad row-mid">
+        <h2>ตะกร้าสินค้า</h2>
+        <button class="btn" id="clearCart">ล้างตะกร้า</button>
+      </header>
+      <div class="pad">
+        <div id="cart" class="cart-list"></div>
+        <div class="foot">
+          <div class="total">ยอดรวม: <span id="sum">0</span> ฿</div>
+          <button class="btn accent" id="checkout" title="ตัวอย่างเท่านั้น (ไม่มีการชำระเงินจริง)">ดำเนินการสั่งซื้อ (Demo)</button>
+        </div>
+        <div class="small">หมายเหตุ: หน้านี้เป็นตัวอย่าง UI เท่านั้น—ไม่มีระบบชำระเงินจริงและไม่เก็บข้อมูลส่วนบุคคลใดๆ</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Age Gate -->
+  <div class="agegate" id="agegate" role="dialog" aria-modal="true" aria-label="ยืนยันอายุ">
+    <div class="agecard">
+      <div class="row" style="align-items:center; gap:12px">
+        <div class="logo" aria-hidden="true">18+</div>
+        <div>
+          <h3>ยืนยันว่าคุณมีอายุอย่างน้อย 18 ปี</h3>
+          <div class="small">เว็บไซต์ตัวอย่างนี้จัดทำสำหรับสินค้าเพื่อผู้ใหญ่ทั่วไป (เนื้อหาไม่ส่อไปในเชิงลามกอนาจาร)</div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn accent" id="over18">ฉันอายุ 18 ปีขึ้นไป</button>
+        <button class="btn" id="leave">ออก</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cookie/Privacy -->
+  <div class="cookie" id="cookie">
+    <div style="flex:1">
+      เราใช้คุกกี้เชิงหน้าที่เพื่อจดจำตะกร้าสินค้าบนบราวเซอร์ของคุณเท่านั้น ไม่มีการติดตามข้ามเว็บไซต์
+      <span class="small">อ่านเพิ่มเติมในนโยบายความเป็นส่วนตัว (ตัวอย่าง)</span>
+    </div>
+    <button class="btn accent" id="accept">ยอมรับ</button>
+  </div>
+
+  <script>
+  // --- Data (ตัวอย่างสินค้าแบบปลอดภัย) ---
+  const PRODUCTS = [
+    {id:'p01', name:'ถุงยางอนามัย ผิวเรียบ (12 ชิ้น)', price:199, category:'safety', tags:['ถุงยาง','ปลอดภัย'], rating:4.7},
+    {id:'p02', name:'ถุงยางอนามัย ผิวมีปุ่ม (10 ชิ้น)', price:219, category:'safety', tags:['ถุงยาง','สัมผัส'], rating:4.6},
+    {id:'p03', name:'เจลหล่อลื่นสูตรน้ำ 100 มล.', price:165, category:'safety', tags:['เจลหล่อลื่น','สูตรน้ำ'], rating:4.8},
+    {id:'p04', name:'เจลหล่อลื่นสูตรอ่อนโยน (ปราศจากน้ำหอม) 60 มล.', price:149, category:'safety', tags:['เจลหล่อลื่น','บอบบาง'], rating:4.9},
+    {id:'p05', name:'สเปรย์ระงับกลิ่นกายสูตรอ่อนโยน', price:120, category:'wellness', tags:['ดูแลตัวเอง'], rating:4.4},
+    {id:'p06', name:'วิตามินรวมสำหรับผู้ใหญ่ (30 เม็ด)', price:290, category:'wellness', tags:['สุขภาพ','บำรุง'], rating:4.5},
+    {id:'p07', name:'เทียนหอมผ่อนคลาย กลิ่นลาเวนเดอร์', price:180, category:'ambience', tags:['ผ่อนคลาย','บรรยากาศ'], rating:4.6},
+    {id:'p08', name:'น้ำมันนวดตัวสูตรออร์แกนิก 100 มล.', price:240, category:'ambience', tags:['ผ่อนคลาย','นวด'], rating:4.7},
+    {id:'p09', name:'เซ็ตของขวัญคู่รัก (เทียนหอม + การ์ดอวยพร)', price:350, category:'ambience', tags:['ของขวัญคู่รัก'], rating:4.6},
+  ];
+
+  // --- Utilities ---
+  const el = sel => document.querySelector(sel);
+  const fmt = n => n.toLocaleString('th-TH', {maximumFractionDigits: 0});
+
+  // --- Render Products ---
+  const $list = el('#products');
+  function iconFor(cat){
+    const common = 'fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"';
+    if(cat==='safety') return `<svg viewBox="0 0 24 24" ${common}><path d="M12 3l7 4v6a7 7 0 1 1-14 0V7l7-4z"/><path d="M9 13a3 3 0 1 0 6 0"/></svg>`;
+    if(cat==='wellness') return `<svg viewBox="0 0 24 24" ${common}><path d="M12 21c6-4 8-8 8-12a8 8 0 0 0-16 0c0 4 2 8 8 12z"/><path d="M9 10h6M9 14h6"/></svg>`;
+    return `<svg viewBox="0 0 24 24" ${common}><path d="M4 8h16M6 4h12M5 12h14M4 16h16M6 20h12"/></svg>`;
+  }
+  function card(p){
+    return `
+      <div class="card" data-id="${p.id}" data-cat="${p.category}" data-name="${p.name}" data-tags="${p.tags.join(',')}">
+        <div class="thumb">${iconFor(p.category)}</div>
+        <div class="pad">
+          <div class="row-mid"><strong>${p.name}</strong><span class="rating">⭐ ${p.rating}</span></div>
+          <div class="row-mid">
+            <span class="price">${fmt(p.price)} ฿</span>
+            <span class="muted">${p.category}</span>
+          </div>
+          <div class="chips" style="margin-top:10px">${p.tags.map(t=>`<span class="chip">${t}</span>`).join('')}</div>
+          <div class="row" style="margin-top:12px">
+            <button class="btn accent" onclick="addToCart('${p.id}')">เพิ่มลงตะกร้า</button>
+            <button class="btn" onclick="quickInfo('${p.id}')">ข้อมูล</button>
+          </div>
+        </div>
+      </div>`;
+  }
+  function renderProducts(){
+    const q = el('#q').value.trim().toLowerCase();
+    const cat = el('#category').value;
+    $list.innerHTML = PRODUCTS
+      .filter(p => (!cat || p.category===cat))
+      .filter(p => !q || (p.name.toLowerCase().includes(q) || p.tags.join(',').toLowerCase().includes(q)))
+      .map(card).join('');
+  }
+
+  // --- Cart ---
+  const CART_KEY = 'adult_demo_cart_v1';
+  let cart = JSON.parse(localStorage.getItem(CART_KEY) || '{}');
+  function save(){ localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+  function addToCart(id){
+    cart[id] = (cart[id]||0) + 1;
+    save(); renderCart();
+    pushBot(`เพิ่ม <b>${PRODUCTS.find(p=>p.id===id).name}</b> ลงตะกร้าแล้ว ✅`);
+  }
+  function changeQty(id, delta){
+    cart[id] = Math.max(0, (cart[id]||0) + delta);
+    if(cart[id]===0) delete cart[id];
+    save(); renderCart();
+  }
+  function renderCart(){
+    const $cart = el('#cart');
+    const items = Object.entries(cart).map(([id,qty]) => {
+      const p = PRODUCTS.find(x=>x.id===id);
+      const line = p.price*qty;
+      return {id, p, qty, line};
+    });
+    $cart.innerHTML = items.length ? items.map(({id,p,qty,line}) => `
+      <div class="cart-item">
+        <div class="thumb" style="width:64px;height:64px">${iconFor(p.category)}</div>
+        <div>
+          <div><strong>${p.name}</strong></div>
+          <div class="small muted">${p.tags.join(' • ')}</div>
+        </div>
+        <div class="qty">
+          <button class="btn" onclick="changeQty('${id}',-1)">−</button>
+          <div>${qty}</div>
+          <button class="btn" onclick="changeQty('${id}',+1)">+</button>
+          <div style="width:80px;text-align:right">${fmt(line)} ฿</div>
+        </div>
+      </div>`).join('') : '<div class="muted">ยังไม่มีสินค้าในตะกร้า</div>';
+    const total = items.reduce((s,x)=>s+x.line,0);
+    el('#sum').textContent = fmt(total);
+  }
+
+  // --- Chat Assistant (กฎง่ายๆ / ไม่ใช้ AI จริง) ---
+  const $stream = el('#stream');
+  function push(role, html){
+    const div = document.createElement('div');
+    div.className = 'bubble ' + (role==='me' ? 'me' : '');
+    div.innerHTML = html;
+    $stream.appendChild(div);
+    $stream.scrollTop = $stream.scrollHeight;
+  }
+  function pushBot(html){ push('bot', html); }
+  function pushMe(text){ push('me', text.replace(/[<>&]/g, s=>({ '<':'&lt;', '>':'&gt;', '&':'&amp;' }[s]))); }
+
+  function recommend(msg){
+    // Extract budget
+    const budget = (() => {
+      const m = msg.match(/(\d{2,6})\s*฿|฿\s*(\d{2,6})|(\d{2,6})\s*บาท/);
+      return m ? Number((m[1]||m[2]||m[3])) : null;
+    })();
+    // Keywords
+    const wants = {
+      condom: /(ถุงยาง|ปลอดภัย|ป้องกัน)/.test(msg),
+      lube: /(เจลหล่อลื่น|แห้ง|ฝืด|สูตรน้ำ)/.test(msg),
+      relax: /(ผ่อนคลาย|นวด|บรรยากาศ|โรแมนติก)/.test(msg),
+      gift: /(ของขวัญ|คู่รัก|เซ็ต)/.test(msg),
+      sensitive: /(บอบบาง|แพ้ง่าย|ระคายเคือง)/.test(msg),
+    };
+    let pool = PRODUCTS.slice();
+    if(wants.condom) pool = pool.filter(p=>p.tags.includes('ถุงยาง'));
+    if(wants.lube) pool = pool.filter(p=>p.tags.includes('เจลหล่อลื่น'));
+    if(wants.relax) pool = pool.filter(p=>p.tags.includes('ผ่อนคลาย') || p.tags.includes('นวด'));
+    if(wants.gift) pool = pool.filter(p=>p.tags.includes('ของขวัญคู่รัก'));
+    if(wants.sensitive) pool = pool.filter(p=>/อ่อนโยน|บอบบาง|ปราศจาก/.test(p.name));
+    if(budget) pool = pool.filter(p=>p.price <= budget);
+
+    // Pick top 3 by rating then price
+    pool.sort((a,b)=> b.rating - a.rating || a.price - b.price);
+    const picks = pool.slice(0,3);
+    if(!picks.length){
+      pushBot('ขออภัย ไม่พบสินค้าที่ตรงเงื่อนไข ลองเพิ่มงบประมาณหรือเปลี่ยนคำค้นดูนะครับ/ค่ะ 🙏');
+      return;
+    }
+    const html = picks.map(p=>`
+      <div class="row" style="gap:10px;align-items:center;margin:4px 0">
+        <div class="thumb" style="width:40px;height:40px">${iconFor(p.category)}</div>
+        <div style="flex:1">
+          <div><strong>${p.name}</strong></div>
+          <div class="small muted">⭐ ${p.rating} • ${fmt(p.price)} ฿</div>
+        </div>
+        <button class="btn" onclick="addToCart('${p.id}')">ใส่ตะกร้า</button>
+      </div>`).join('');
+    pushBot(`<div>ฉันแนะนำให้ลองดูรายการต่อไปนี้:</div>${html}`);
+  }
+
+  // --- Events ---
+  el('#q').addEventListener('input', renderProducts);
+  el('#category').addEventListener('change', renderProducts);
+  el('#clear').addEventListener('click', ()=>{ el('#q').value=''; el('#category').value=''; renderProducts(); });
+  el('#export').addEventListener('click', ()=>{
+    const blob = new Blob([JSON.stringify(cart,null,2)], {type:'application/json'});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'cart-demo.json';
+    a.click();
+  });
+  el('#clearCart').addEventListener('click', ()=>{ cart={}; save(); renderCart(); });
+  el('#checkout').addEventListener('click', ()=>{
+    pushBot('นี่เป็นขั้นตอนตัวอย่างเท่านั้น สำหรับระบบจริงควรมีการยืนยันอายุอีกครั้ง นโยบายความเป็นส่วนตัว และตัวเลือกชำระเงินที่ปลอดภัย ✔️');
+  });
+
+  // Chips quick search
+  el('#quick').addEventListener('click', (e)=>{
+    const k = e.target.dataset.k; if(!k) return;
+    el('#q').value = k; renderProducts();
+  });
+
+  // Chat
+  el('#send').addEventListener('click', ()=>{
+    const m = el('#msg').value.trim(); if(!m) return;
+    el('#msg').value='';
+    pushMe(m);
+    setTimeout(()=>recommend(m.toLowerCase()), 200);
+  });
+  el('#suggest').addEventListener('click', ()=>{
+    const demo = 'อยากได้ของขวัญคู่รัก งบ 300฿ ที่ช่วยผ่อนคลาย';
+    pushMe(demo);
+    setTimeout(()=>recommend(demo), 200);
+  });
+  el('#msg').addEventListener('keydown', e=>{
+    if(e.key==='Enter'){ el('#send').click(); }
+  });
+
+  // Age Gate
+  const gate = el('#agegate');
+  el('#over18').addEventListener('click', ()=>{ gate.style.display='none'; localStorage.setItem('age_ok','1'); });
+  el('#leave').addEventListener('click', ()=>{ location.href='https://www.google.com'; });
+  if(localStorage.getItem('age_ok')==='1'){ gate.style.display='none'; }
+
+  // Cookie
+  const cookie = el('#cookie');
+  el('#accept').addEventListener('click', ()=>{ cookie.remove(); localStorage.setItem('cookie_ok','1'); });
+  if(localStorage.getItem('cookie_ok')==='1'){ cookie.remove(); }
+
+  // Init
+  renderProducts(); renderCart();
+  // First messages
+  const $stream = document.querySelector('#stream');
+  function pushInit(){/* placeholder to ensure defined before first use */}
+  (function(){
+    pushBot('สวัสดีครับ/ค่ะ 👋 ฉันคือผู้ช่วยขายสินค้าเพื่อผู้ใหญ่ เน้นความปลอดภัย สุภาพ และเป็นส่วนตัว');
+    pushBot('พิมพ์ความต้องการของคุณได้เลย เช่น "ต้องการเจลหล่อลื่นสำหรับผิวบอบบาง งบ 200฿"');
+  })();
+  </script>
+</body>
+</html>
